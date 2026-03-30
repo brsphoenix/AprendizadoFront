@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Alunos</title>
+
+  <style>
+    body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #74ebd5, #9face6);
+  margin: 0;
+}
+
+    .container {
+  width: 90%;
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 20px;
+}
+
+    h1, h2 {
+      text-align: center;
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    input {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+input:focus {
+  border-color: #6c63ff;
+  box-shadow: 0 0 5px rgba(108,99,255,0.4);
+  outline: none;
+}
+
+    #busca {
+      margin-bottom: 15px;
+      border: 2px solid #ddd;
+      transition: 0.2s;
+    }
+
+    #busca:focus {
+      border-color: #4CAF50;
+      outline: none;
+      box-shadow: 0 0 5px rgba(76,175,80,0.3);
+    }
+
+    button {
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6c63ff, #5a54e8);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+    .lista {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+   
+    .card {
+  background: white;
+  padding: 18px;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+
+  opacity: 0;
+  transform: translateY(20px);
+  animation: aparecer 0.4s ease forwards;
+}
+
+    @keyframes aparecer {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    
+   .card:hover {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+
+    .card p {
+      margin: 5px 0;
+      font-size: 20px;
+    }
+
+   .card-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-buttons button {
+  flex: 1;
+}
+
+   .btn-remover {
+  background: linear-gradient(135deg, #ff6a6a, #e74c3c);
+}
+
+    .btn-remover:hover {
+      background: #c0392b;
+    }
+
+   .btn-editar {
+  background: linear-gradient(135deg, #4facfe, #3498db);
+}
+
+    .btn-editar:hover {
+      background: #2980b9;
+    }
+
+
+    .highlight {
+      background: yellow;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    button:active {
+  transform: scale(0.97);
+}
+
+#busca {
+  margin-bottom: 15px;
+  border-radius: 20px;
+  padding-left: 15px;
+}
+
+body.dark {
+  background: linear-gradient(135deg, #1e1e2f, #2c2c3e);
+  color: #f1f1f1;
+}
+
+body.dark .container {
+  background: rgba(40, 40, 60, 0.9);
+}
+
+body.dark input {
+  background: #2c2c3e;
+  color: white;
+  border: 1px solid #555;
+}
+
+body.dark .card {
+  background: #2c2c3e;
+  color: white;
+}
+
+body.dark .highlight {
+  background: rgba(255, 255, 0, 0.3);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input, button {
+  font-size: 16px;
+  padding: 14px;
+}
+
+@media (max-width: 500px) {
+
+  h1 {
+    font-size: 22px;
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+
+  .container {
+    padding: 15px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  input, button {
+    font-size: 15px;
+    padding: 12px;
+  }
+
+}
+.lista {
+  gap: 12px;
+}
+
+
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div style="display:flex; justify-content:flex-end;">
+  <button onclick="toggleTema()" id="btnTema">🌙</button>
+</div>
+
+    <h1>Cadastro de Alunos</h1>
+
+    <div class="form">
+      <input type="text" id="nome" placeholder="Nome">
+      <input type="number" id="idade" placeholder="Idade">
+      <input type="text" id="modalidade" placeholder="Modalidade">
+
+      <button id="btnSalvar" onclick="adicionarAluno()">Cadastrar</button>
+    </div>
+
+    <h2>Lista de Alunos</h2>
+
+    <input type="text" id="busca" placeholder="Buscar aluno..." oninput="atualizarLista()">
+
+    <div id="lista" class="lista"></div>
+
+  </div>
+
+  <script>
+
+    const temaSalvo = localStorage.getItem("tema")
+
+if (temaSalvo === "dark") {
+  document.body.classList.add("dark")
+  document.getElementById("btnTema").innerText = "☀️"
+}
+    
+    function toggleTema() {
+  const body = document.body
+  body.classList.toggle("dark")
+
+  const isDark = body.classList.contains("dark")
+
+  localStorage.setItem("tema", isDark ? "dark" : "light")
+
+  document.getElementById("btnTema").innerText = isDark ? "☀️" : "🌙"
+}
+
+    const alunos = []
+    let proximoId = 1
+    let alunoEditandoId = null
+
+    const dadosSalvos = localStorage.getItem("alunos")
+
+    if (dadosSalvos) {
+      const alunosSalvos = JSON.parse(dadosSalvos)
+      alunos.push(...alunosSalvos)
+
+      proximoId = alunos.length > 0 
+        ? alunos[alunos.length - 1].id + 1 
+        : 1
+    }
+
+    function adicionarAluno() {
+
+      const nomeInput = document.getElementById("nome")
+      const idadeInput = document.getElementById("idade")
+      const modalidadeInput = document.getElementById("modalidade")
+
+      const nome = nomeInput.value
+      const idade = Number(idadeInput.value)
+      const modalidade = modalidadeInput.value
+
+      if (!nome || !modalidade) {
+        alert("Nome e modalidade são obrigatórios")
+        return
+      }
+
+      if (idade <= 0) {
+        alert("Idade inválida")
+        return
+      }
+
+      if (alunoEditandoId !== null) {
+
+        for (let i = 0; i < alunos.length; i++) {
+          if (alunos[i].id === alunoEditandoId) {
+            alunos[i].nome = nome
+            alunos[i].idade = idade
+            alunos[i].modalidade = modalidade
+            break
+          }
+        }
+
+        alunoEditandoId = null
+        document.getElementById("btnSalvar").innerText = "Cadastrar"
+
+      } else {
+
+        const aluno = {
+          id: proximoId,
+          nome,
+          idade,
+          modalidade,
+          ativo: true
+        }
+
+        alunos.push(aluno)
+        proximoId++
+      }
+
+      atualizarLista()
+      salvarDados()
+
+      nomeInput.value = ""
+      idadeInput.value = ""
+      modalidadeInput.value = ""
+      nomeInput.focus()
+    }
+
+    function atualizarLista() {
+
+      const busca = document.getElementById("busca").value.toLowerCase()
+      const lista = document.getElementById("lista")
+
+      lista.innerHTML = ""
+
+      alunos.sort((a, b) => a.nome.localeCompare(b.nome))
+
+      for (let i = 0; i < alunos.length; i++) {
+
+        const aluno = alunos[i]
+
+        if (
+          !aluno.nome.toLowerCase().includes(busca) &&
+          !aluno.modalidade.toLowerCase().includes(busca)
+        ) {
+          continue
+        }
+
+        
+        let nomeDestacado = aluno.nome
+
+if (busca) {
+  nomeDestacado = aluno.nome.replace(
+    new RegExp(`(${busca})`, "gi"),
+    `<span class="highlight">$1</span>`
+  )
+}
+        lista.innerHTML += `
+          <div class="card">
+            <p><strong>${nomeDestacado}</strong></p>
+            <p>Idade: ${aluno.idade}</p>
+            <p>Modalidade: ${aluno.modalidade}</p>
+
+            <div class="card-buttons">
+              <button class="btn-remover" onclick="removerAluno(${aluno.id})">Remover</button>
+              <button class="btn-editar" onclick="editarAluno(${aluno.id})">Editar</button>
+            </div>
+          </div>
+        `
+      }
+
+      if (lista.innerHTML === "") {
+        lista.innerHTML = `
+          <p style="text-align:center; color:#777;">
+            Nenhum aluno encontrado 🔍
+          </p>
+        `
+      }
+    }
+
+    function removerAluno(id) {
+
+      for (let i = 0; i < alunos.length; i++) {
+        if (alunos[i].id === id) {
+          alunos.splice(i, 1)
+          break
+        }
+      }
+
+      atualizarLista()
+      salvarDados()
+    }
+
+    function editarAluno(id) {
+
+      const aluno = alunos.find(a => a.id === id)
+
+      if (!aluno) {
+        alert("Aluno não encontrado")
+        return
+      }
+
+      document.getElementById("nome").value = aluno.nome
+      document.getElementById("idade").value = aluno.idade
+      document.getElementById("modalidade").value = aluno.modalidade
+
+      document.getElementById("btnSalvar").innerText = "Atualizar"
+
+      alunoEditandoId = id
+    }
+
+    function salvarDados() {
+      localStorage.setItem("alunos", JSON.stringify(alunos))
+    }
+
+    atualizarLista()
+
+  </script>
+
+</body>
+</html>
